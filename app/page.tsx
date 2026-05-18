@@ -1,65 +1,156 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { BackendStatusBanner } from "@/components/BackendStatusBanner";
+import { ExerciseSection } from "@/components/ExerciseSection";
+import { GoalsSection } from "@/components/GoalsSection";
+import { NutritionCards } from "@/components/NutritionCards";
+import type { NutritionAnalysis } from "@/lib/nutrition-types";
+import { formatApiError } from "@/lib/format-api-error";
 
 export default function Home() {
+  const [ingredients, setIngredients] = useState("");
+  const [goal, setGoal] = useState("Lose Weight");
+  const [mealPlan, setMealPlan] = useState("");
+  const [nutrition, setNutrition] = useState<NutritionAnalysis | null>(null);
+  const [error, setError] = useState("");
+  const [nutritionWarning, setNutritionWarning] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  async function handleGenerate() {
+    const trimmed = ingredients.trim();
+    if (!trimmed) {
+      setError("Please enter at least one ingredient.");
+      setMealPlan("");
+      setNutrition(null);
+      return;
+    }
+
+    setIsLoading(true);
+    setError("");
+    setNutritionWarning("");
+    setMealPlan("");
+    setNutrition(null);
+
+    try {
+      const [mealResponse, nutritionResponse] = await Promise.all([
+        fetch("/api/meal-plan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ingredients: trimmed, goal }),
+        }),
+        fetch("/api/nutrition/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ingredients: trimmed }),
+        }),
+      ]);
+
+      const mealData = (await mealResponse.json()) as {
+        mealPlan?: string;
+        error?: string;
+      };
+      const nutritionData = (await nutritionResponse.json()) as NutritionAnalysis & {
+        error?: string;
+        detail?: string;
+      };
+
+      if (!mealResponse.ok) {
+        setError(mealData.error ?? "Could not generate meal plan.");
+        return;
+      }
+
+      setMealPlan(mealData.mealPlan ?? "");
+
+      if (nutritionResponse.ok) {
+        setNutrition(nutritionData);
+      } else {
+        setNutritionWarning(
+          formatApiError(nutritionData) ||
+            "Nutrition unavailable. Start FastAPI and add USDA_API_KEY in backend/.env"
+        );
+      }
+    } catch {
+      setError("Could not reach the server. Is npm run dev running?");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="min-h-screen bg-[#f7f5f0] px-6 py-12 text-neutral-900 sm:px-10">
+      <h1 className="mb-2 text-4xl font-light tracking-wide text-neutral-900 sm:text-5xl">
+        AI Health Planner
+      </h1>
+      <p className="mb-10 text-sm text-neutral-500">以简驭繁 · 营养规划</p>
+
+      <BackendStatusBanner />
+
+      <div className="max-w-xl space-y-5">
+        <label className="block text-xs uppercase tracking-widest text-neutral-500">
+          Ingredients on hand
+        </label>
+        <textarea
+          placeholder="e.g. eggs, spinach, rice, tofu..."
+          className="h-40 w-full rounded-sm border border-neutral-300 bg-white/80 p-4 text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-500 focus:outline-none disabled:opacity-60"
+          value={ingredients}
+          onChange={(e) => setIngredients(e.target.value)}
+          disabled={isLoading}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+
+        <label className="block text-xs uppercase tracking-widest text-neutral-500">
+          Health goal
+        </label>
+        <select
+          className="w-full rounded-sm border border-neutral-300 bg-white/80 p-4 text-neutral-900 focus:border-neutral-500 focus:outline-none disabled:opacity-60"
+          value={goal}
+          onChange={(e) => setGoal(e.target.value)}
+          disabled={isLoading}
+        >
+          <option>Lose Weight</option>
+          <option>Gain Muscle</option>
+          <option>Maintain Health</option>
+        </select>
+
+        <button
+          type="button"
+          onClick={handleGenerate}
+          disabled={isLoading}
+          className="w-full rounded-sm border border-neutral-900 bg-neutral-900 px-6 py-4 text-sm uppercase tracking-widest text-[#f7f5f0] transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isLoading ? "Generating…" : "Generate Meal Plan"}
+        </button>
+
+        {error && (
+          <p className="rounded-sm border border-red-300 bg-red-50/80 px-4 py-3 text-sm text-red-800">
+            {error}
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        )}
+
+        {nutritionWarning && !error && (
+          <p className="rounded-sm border border-amber-300 bg-amber-50/80 px-4 py-3 text-sm text-amber-900">
+            {nutritionWarning}
+          </p>
+        )}
+
+        {nutrition && (
+          <NutritionCards totals={nutrition.totals} source={nutrition.source} />
+        )}
+
+        {mealPlan && (
+          <section className="rounded-sm border border-neutral-300 bg-white/80 p-6">
+            <h2 className="mb-4 text-xs uppercase tracking-widest text-neutral-500">
+              Your meal plan
+            </h2>
+            <div className="whitespace-pre-wrap text-sm leading-relaxed text-neutral-800">
+              {mealPlan}
+            </div>
+          </section>
+        )}
+
+        <ExerciseSection />
+        <GoalsSection />
+      </div>
+    </main>
   );
 }

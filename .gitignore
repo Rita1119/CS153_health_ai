@@ -20,6 +20,14 @@
 # production
 /build
 
+# python backend
+backend/.venv/
+backend/**/__pycache__/
+
+# backend local data
+backend/data/exercises.json
+backend/data/goals.json
+
 # misc
 .DS_Store
 *.pem

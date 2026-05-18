@@ -12,15 +12,9 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* Keep a calm, ink-on-paper light theme (avoids invisible text in dark mode). */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #f7f5f0;
+  color: #1a1a1a;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
 }

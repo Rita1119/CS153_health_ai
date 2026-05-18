@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Health Planner — Figma Import</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #f7f5f0;
+      color: #171717;
+      -webkit-font-smoothing: antialiased;
+    }
+    .page {
+      min-height: 100vh;
+      padding: 48px 24px;
+    }
+    @media (min-width: 640px) {
+      .page { padding: 48px 40px; }
+    }
+    .container {
+      max-width: 576px;
+      margin: 0 auto;
+    }
+    .hero-title {
+      font-size: 36px;
+      font-weight: 300;
+      letter-spacing: 0.025em;
+      color: #171717;
+      margin-bottom: 8px;
+    }
+    @media (min-width: 640px) {
+      .hero-title { font-size: 48px; }
+    }
+    .hero-subtitle {
+      font-size: 14px;
+      color: #737373;
+      margin-bottom: 40px;
+    }
+    .banner-warning {
+      font-size: 14px;
+      color: #78350f;
+      background: rgba(255, 251, 235, 0.9);
+      border: 1px solid #fbbf24;
+      border-radius: 2px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+    .stack { display: flex; flex-direction: column; gap: 20px; }
+    .label {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: #737373;
+      margin-bottom: -12px;
+    }
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 16px;
+      font-size: 14px;
+      color: #171717;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid #d4d4d4;
+      border-radius: 2px;
+      font-family: inherit;
+    }
+    .textarea {
+      height: 160px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .textarea::placeholder { color: #a3a3a3; }
+    .btn-primary {
+      width: 100%;
+      padding: 16px 24px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: #f7f5f0;
+      background: #171717;
+      border: 1px solid #171717;
+      border-radius: 2px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-secondary {
+      width: 100%;
+      padding: 16px 24px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: #f7f5f0;
+      background: #262626;
+      border: 1px solid #404040;
+      border-radius: 2px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .alert-error {
+      font-size: 14px;
+      color: #991b1b;
+      background: rgba(254, 242, 242, 0.8);
+      border: 1px solid #fca5a5;
+      border-radius: 2px;
+      padding: 12px 16px;
+    }
+    .section-heading {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: #737373;
+    }
+    .macro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .macro-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid #d4d4d4;
+      border-radius: 2px;
+      padding: 16px;
+    }
+    .card-lg { padding: 24px; }
+    .macro-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: #737373;
+    }
+    .macro-value {
+      margin-top: 8px;
+      font-size: 24px;
+      font-weight: 300;
+      color: #171717;
+    }
+    .macro-unit {
+      font-size: 14px;
+      color: #737373;
+      margin-left: 4px;
+    }
+    .meal-plan-text {
+      font-size: 14px;
+      line-height: 1.625;
+      color: #262626;
+      white-space: pre-wrap;
+    }
+    .section-divider {
+      border-top: 1px solid #e5e5e5;
+      padding-top: 40px;
+      margin-top: 20px;
+    }
+    .section-title {
+      font-size: 24px;
+      font-weight: 300;
+      letter-spacing: 0.025em;
+      color: #171717;
+    }
+    .section-subtitle {
+      font-size: 14px;
+      color: #737373;
+      margin-top: 4px;
+      margin-bottom: 20px;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .log-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #171717;
+      text-transform: capitalize;
+    }
+    .log-body {
+      font-size: 14px;
+      color: #525252;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+    .plan-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .plan-stat-label { font-size: 14px; color: #737373; }
+    .plan-stat-value { font-size: 18px; font-weight: 300; color: #171717; }
+    .insights {
+      list-style: none;
+      margin-top: 16px;
+    }
+    .insights li {
+      font-size: 14px;
+      color: #404040;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+    .insights li::before { content: "· "; }
+    .note {
+      font-size: 14px;
+      color: #525252;
+      border-top: 1px solid #e5e5e5;
+      padding-top: 12px;
+      margin-top: 16px;
+      line-height: 1.5;
+    }
+    .nutrition-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .source-hint { font-size: 12px; color: #a3a3a3; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="container">
+
+      <!-- HEADER -->
+      <h1 class="hero-title">AI Health Planner</h1>
+      <p class="hero-subtitle">以简驭繁 · 营养规划</p>
+
+      <!-- BACKEND WARNING (optional state) -->
+      <p class="banner-warning">
+        Stale backend on port 8000. Stop the old server, then restart: uvicorn main:app --reload --port 8000
+      </p>
+
+      <div class="stack">
+
+        <!-- MEAL PLANNER -->
+        <label class="label" for="ingredients">Ingredients on hand</label>
+        <textarea id="ingredients" class="textarea" placeholder="e.g. eggs, spinach, rice, tofu...">chicken, rice, spinach</textarea>
+
+        <label class="label" for="goal">Health goal</label>
+        <select id="goal" class="select">
+          <option>Lose Weight</option>
+          <option>Gain Muscle</option>
+          <option>Maintain Health</option>
+        </select>
+
+        <button type="button" class="btn-primary">Generate Meal Plan</button>
+
+        <!-- NUTRITION CARDS -->
+        <section>
+          <div class="nutrition-header">
+            <h2 class="section-heading">Nutrition (per 100g each ingredient, summed)</h2>
+            <span class="source-hint">USDA FoodData Central</span>
+          </div>
+          <div class="macro-grid">
+            <div class="card">
+              <p class="macro-label">Calories</p>
+              <p class="macro-value">246<span class="macro-unit">kcal</span></p>
+            </div>
+            <div class="card">
+              <p class="macro-label">Protein</p>
+              <p class="macro-value">21<span class="macro-unit">g</span></p>
+            </div>
+            <div class="card">
+              <p class="macro-label">Carbs</p>
+              <p class="macro-value">26<span class="macro-unit">g</span></p>
+            </div>
+            <div class="card">
+              <p class="macro-label">Fat</p>
+              <p class="macro-value">2<span class="macro-unit">g</span></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- MEAL PLAN RESULT -->
+        <section class="card card-lg">
+          <h2 class="section-heading" style="margin-bottom: 16px;">Your meal plan</h2>
+          <pre class="meal-plan-text">One-day meal plan
+----------------
+
+Ingredients: chicken, rice, spinach
+Goal: Lose Weight
+
+Breakfast
+- Brown Stew Chicken
+
+Lunch
+- Chicken &amp; chorizo rice pot
+
+Dinner
+- Chicken &amp; mushroom Hotpot
+
+Balance note
+- Prefer lighter portions, more vegetables.</pre>
+        </section>
+
+        <!-- EXERCISE -->
+        <section class="section-divider stack">
+          <div>
+            <h2 class="section-title">Exercise</h2>
+            <p class="section-subtitle">手动记录 · 估算消耗</p>
+          </div>
+
+          <div class="stat-grid">
+            <div class="card">
+              <p class="macro-label">Today burned</p>
+              <p class="macro-value">245<span class="macro-unit">kcal</span></p>
+            </div>
+            <div class="card">
+              <p class="macro-label">Sessions today</p>
+              <p class="macro-value">1</p>
+            </div>
+          </div>
+
+          <label class="label">Activity</label>
+          <select class="select">
+            <option>Walking</option>
+            <option>Jogging</option>
+            <option>Cycling</option>
+            <option>Gym</option>
+          </select>
+
+          <label class="label">Duration (minutes)</label>
+          <input type="number" class="input" value="30" />
+
+          <label class="label">Your weight (kg)</label>
+          <input type="number" class="input" value="70" />
+
+          <button type="button" class="btn-secondary">Log exercise</button>
+
+          <div>
+            <h3 class="section-heading" style="margin-bottom: 12px;">Recent logs</h3>
+            <article class="card" style="margin-bottom: 12px;">
+              <p class="log-title">jogging · 30 min · 245 kcal</p>
+              <p class="log-body">Jogging for 30 min ≈ 245 kcal burned. Pair activity with your meal plan.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- GOALS -->
+        <section class="section-divider stack">
+          <div>
+            <h2 class="section-title">Goals</h2>
+            <p class="section-subtitle">体重目标 · 科学估算</p>
+          </div>
+
+          <label class="label">Current weight (kg)</label>
+          <input type="number" class="input" value="75" />
+
+          <label class="label">Target weight (kg)</label>
+          <input type="number" class="input" value="70" />
+
+          <label class="label">Timeline (days)</label>
+          <input type="number" class="input" value="60" />
+
+          <button type="button" class="btn-secondary">Save goal</button>
+
+          <div class="card card-lg">
+            <p class="section-heading" style="margin-bottom: 16px;">Your plan</p>
+            <div class="plan-grid">
+              <div>
+                <p class="plan-stat-label">Direction</p>
+                <p class="plan-stat-value">lose</p>
+              </div>
+              <div>
+                <p class="plan-stat-label">Change</p>
+                <p class="plan-stat-value">-5 kg</p>
+              </div>
+              <div>
+                <p class="plan-stat-label">Daily deficit</p>
+                <p class="plan-stat-value">642 kcal</p>
+              </div>
+              <div>
+                <p class="plan-stat-label">Pace</p>
+                <p class="plan-stat-value">-0.58 kg/week</p>
+              </div>
+              <div>
+                <p class="plan-stat-label">Target date</p>
+                <p class="plan-stat-value">2026-07-16</p>
+              </div>
+            </div>
+            <ul class="insights">
+              <li>To lose 5.0 kg in 60 days, aim for about 642 kcal/day below maintenance.</li>
+              <li>Projected pace: ~0.58 kg/week over 60 days.</li>
+            </ul>
+            <p class="note">Today you logged 245 kcal burned. Roughly 397 kcal still to offset via diet.</p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+</body>
+</html>
